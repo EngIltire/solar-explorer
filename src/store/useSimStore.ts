@@ -16,7 +16,7 @@ interface SimState {
   sound: boolean;
   /** Throttled copy of the sim clock for the UI (4 Hz). */
   displayEpochMs: number;
-  /** Set when time stopped at the edge of the 1800–2050 data range. */
+  /** Set when time stopped at the edge of the supported date range. */
   hitRangeEdge: boolean;
   /** False until every texture has loaded; time holds still until then. */
   sceneReady: boolean;
@@ -49,7 +49,14 @@ export const useSimStore = create<SimState>()((set) => ({
   sceneReady: false,
   setSceneReady: () => set({ sceneReady: true, displayEpochMs: setEpoch(Date.now()) }),
   select: (id) => set((s) => ({ selected: id, flyToken: s.flyToken + 1 })),
-  togglePaused: () => set((s) => ({ paused: !s.paused, hitRangeEdge: false })),
+  togglePaused: () =>
+    set((s) =>
+      // Resuming after time stopped at the edge of the data would stop again on
+      // the very next frame, so start over from today at the same speed instead.
+      s.hitRangeEdge && s.paused
+        ? { paused: false, hitRangeEdge: false, reverse: false, displayEpochMs: setEpoch(Date.now()) }
+        : { paused: !s.paused, hitRangeEdge: false },
+    ),
   setPaused: (paused) => set({ paused }),
   toggleReverse: () => set((s) => ({ reverse: !s.reverse, hitRangeEdge: false })),
   setSpeed: (speedId) => set({ speedId }),

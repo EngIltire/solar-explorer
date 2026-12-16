@@ -90,7 +90,7 @@ export function InfoPanel() {
         ))}
       </dl>
       <p className="mt-5 text-xs leading-relaxed text-dust">
-        Facts: NASA Planetary Fact Sheet. Positions: JPL approximate orbital elements, valid 1800–2050
+        Facts: NASA Planetary Fact Sheet. Positions: JPL approximate orbital elements (most accurate 1800–2050)
         {selected === "earth" ? "; Earth's position is the Earth–Moon centre of mass" : ""}.
       </p>
     </section>

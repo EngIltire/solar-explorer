@@ -39,7 +39,7 @@ describe("clock", () => {
     expect(simClock.epochMs).toBe(mid);
   });
 
-  it("runs backwards and stops at the edges of the 1800–2050 data", () => {
+  it("runs backwards and stops at the edges of the supported date range", () => {
     setEpoch(Date.UTC(2026, 0, 1));
     const start = simClock.epochMs;
     advanceClock(0.05, -30, false);
@@ -47,7 +47,7 @@ describe("clock", () => {
     setEpoch(VALID_TO_MS - 1000);
     expect(advanceClock(0.1, 365, false)).toBe(true);
     expect(simClock.epochMs).toBe(VALID_TO_MS);
-    expect(setEpoch(Date.UTC(1500, 0, 1))).toBe(VALID_FROM_MS);
+    expect(setEpoch(Date.UTC(900, 0, 1))).toBe(VALID_FROM_MS);
   });
 
   it("clamps long frames so planets never jump", () => {

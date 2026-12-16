@@ -24,7 +24,7 @@ Keys: Space pause, R reverse time, T today, O orbit lines, L names, F fullscreen
 - Planet, Sun and star textures: [Solar System Scope](https://www.solarsystemscope.com/textures/), CC BY 4.0, based on NASA imagery.
 - Earth specular map: three.js examples (MIT).
 - Planet facts: [NASA Planetary Fact Sheet](https://nssdc.gsfc.nasa.gov/planetary/factsheet/).
-- Planet positions: JPL [approximate orbital elements](https://ssd.jpl.nasa.gov/planets/approx_pos.html) (E. M. Standish), valid 1800–2050.
+- Planet positions: JPL [approximate orbital elements](https://ssd.jpl.nasa.gov/planets/approx_pos.html) (E. M. Standish): Table 1 for 1800–2050, Tables 2a/2b for 1000–2999.
 - Sounds (trimmed to 40 s and converted to MP3; copies obtained via the [Sound Probe](https://github.com/Boyquotes/sound-probe) project, CC BY-SA 4.0):
   - Sun: SOHO, NASA Goddard. Venus: Parker Solar Probe, NASA SVS. Mars: Perseverance, NASA/JPL-Caltech/LANL/CNES/CNRS/ISAE-Supaero.
   - Earth (Van Allen Probes), Jupiter (Juno), Saturn (Cassini): original space audio courtesy of NASA and the University of Iowa, CC BY 3.0.

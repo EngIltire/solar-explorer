@@ -1,7 +1,8 @@
 /**
  * Planet positions from JPL's "Keplerian Elements for Approximate Positions
- * of the Major Planets" (E. M. Standish, JPL/Caltech), Table 1, valid for
- * 1800 AD – 2050 AD. Heliocentric, J2000 ecliptic and equinox.
+ * of the Major Planets" (E. M. Standish, JPL/Caltech). Table 1 (most
+ * accurate) is used for 1800 AD – 2050 AD; Tables 2a/2b (3000 BC – 3000 AD)
+ * outside that. Heliocentric, J2000 ecliptic and equinox.
  * https://ssd.jpl.nasa.gov/planets/approx_pos.html
  */
 import type { PlanetId } from "@/data/bodies";
@@ -12,9 +13,18 @@ export const LIGHT_KM_S = 299_792.458;
 /** Sun's gravitational parameter, km³/s². */
 export const GM_SUN_KM3_S2 = 1.32712440018e11;
 
-/** First and last day the elements are valid for. */
-export const VALID_FROM_MS = Date.UTC(1800, 0, 1);
-export const VALID_TO_MS = Date.UTC(2050, 11, 31, 23, 59, 59);
+/** Table 1 covers these dates; Table 2 is used outside them. */
+export const TABLE1_FROM_MS = Date.UTC(1800, 0, 1);
+export const TABLE1_TO_MS = Date.UTC(2050, 11, 31, 23, 59, 59);
+
+/**
+ * First and last moment the simulation runs to. Table 2 is valid for
+ * 3000 BC – 3000 AD; the range stays inside it and within the four-digit
+ * years that <input type="date"> accepts.
+ */
+export const VALID_FROM_MS = Date.UTC(1000, 0, 1);
+export const VALID_TO_MS = Date.UTC(2999, 11, 31, 23, 59, 59);
+export const VALID_YEARS_LABEL = "1000–2999";
 
 const DEG = Math.PI / 180;
 
@@ -104,6 +114,82 @@ export const ELEMENTS: Record<PlanetId, OrbitalElements> = {
   },
 };
 
+/** JPL Table 2a, valid 3000 BC – 3000 AD. */
+export const ELEMENTS_LONG: Record<PlanetId, OrbitalElements> = {
+  mercury: {
+    a: [0.38709843, 0.0],
+    e: [0.20563661, 0.00002123],
+    I: [7.00559432, -0.00590158],
+    L: [252.25166724, 149472.67486623],
+    varpi: [77.45771895, 0.15940013],
+    Omega: [48.33961819, -0.12214182],
+  },
+  venus: {
+    a: [0.72332102, -0.00000026],
+    e: [0.00676399, -0.00005107],
+    I: [3.39777545, 0.00043494],
+    L: [181.9797085, 58517.8156026],
+    varpi: [131.76755713, 0.05679648],
+    Omega: [76.67261496, -0.27274174],
+  },
+  earth: {
+    a: [1.00000018, -0.00000003],
+    e: [0.01673163, -0.00003661],
+    I: [-0.00054346, -0.01337178],
+    L: [100.46691572, 35999.37306329],
+    varpi: [102.93005885, 0.3179526],
+    Omega: [-5.11260389, -0.24123856],
+  },
+  mars: {
+    a: [1.52371243, 0.00000097],
+    e: [0.09336511, 0.00009149],
+    I: [1.85181869, -0.00724757],
+    L: [-4.56813164, 19140.29934243],
+    varpi: [-23.91744784, 0.45223625],
+    Omega: [49.71320984, -0.26852431],
+  },
+  jupiter: {
+    a: [5.20248019, -0.00002864],
+    e: [0.0485359, 0.00018026],
+    I: [1.29861416, -0.00322699],
+    L: [34.33479152, 3034.90371757],
+    varpi: [14.27495244, 0.18199196],
+    Omega: [100.29282654, 0.13024619],
+  },
+  saturn: {
+    a: [9.54149883, -0.00003065],
+    e: [0.05550825, -0.00032044],
+    I: [2.49424102, 0.00451969],
+    L: [50.07571329, 1222.11494724],
+    varpi: [92.86136063, 0.54179478],
+    Omega: [113.63998702, -0.25015002],
+  },
+  uranus: {
+    a: [19.18797948, -0.00020455],
+    e: [0.0468574, -0.0000155],
+    I: [0.77298127, -0.00180155],
+    L: [314.20276625, 428.49512595],
+    varpi: [172.43404441, 0.09266985],
+    Omega: [73.96250215, 0.05739699],
+  },
+  neptune: {
+    a: [30.06952752, 0.00006447],
+    e: [0.00895439, 0.00000818],
+    I: [1.7700552, 0.000224],
+    L: [304.22289287, 218.46515314],
+    varpi: [46.68158724, 0.01009938],
+    Omega: [131.78635853, -0.00606302],
+  },
+};
+
+/** JPL Table 2b: extra mean-anomaly terms b·T² + c·cos(fT) + s·sin(fT), degrees. */
+const EXTRA_TERMS: Partial<Record<PlanetId, { b: number; c: number; s: number; f: number }>> = {
+  jupiter: { b: -0.00012452, c: 0.0606406, s: -0.35635438, f: 38.35125 },
+  saturn: { b: 0.00025899, c: -0.13434469, s: 0.87320147, f: 38.35125 },
+  uranus: { b: 0.00058331, c: -0.97731848, s: 0.17689245, f: 7.67025 },
+  neptune: { b: -0.00041348, c: 0.68346318, s: -0.10162547, f: 7.67025 },
+};
+
 export type Vec3 = [number, number, number];
 
 export function julianDay(epochMs: number): number {
@@ -150,18 +236,22 @@ export interface Elements {
 
 /** Elements at a date, angles in radians. */
 export function elementsAt(id: PlanetId, epochMs: number): Elements {
-  const el = ELEMENTS[id];
+  const table1 = epochMs >= TABLE1_FROM_MS && epochMs <= TABLE1_TO_MS;
+  const el = table1 ? ELEMENTS[id] : ELEMENTS_LONG[id];
   const T = centuriesSinceJ2000(epochMs);
   const L = at(el.L, T);
   const varpi = at(el.varpi, T);
   const Omega = at(el.Omega, T);
+  let M = L - varpi;
+  const x = table1 ? undefined : EXTRA_TERMS[id];
+  if (x) M += x.b * T * T + x.c * Math.cos(x.f * T * DEG) + x.s * Math.sin(x.f * T * DEG);
   return {
     a: at(el.a, T),
     e: at(el.e, T),
     I: at(el.I, T) * DEG,
     omega: (varpi - Omega) * DEG,
     Omega: Omega * DEG,
-    M: (L - varpi) * DEG,
+    M: M * DEG,
   };
 }
 

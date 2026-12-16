@@ -6,7 +6,7 @@ import { TbCircleDot } from "react-icons/tb";
 import { BODIES } from "@/data/bodies";
 import { SPEEDS, getSpeed } from "@/sim/speeds";
 import { describeOffset, formatSimTime, fromDateInputValue, toDateInputValue } from "@/sim/format";
-import { VALID_FROM_MS, VALID_TO_MS } from "@/sim/kepler";
+import { VALID_FROM_MS, VALID_TO_MS, VALID_YEARS_LABEL } from "@/sim/kepler";
 import { useSimStore } from "@/store/useSimStore";
 import { selectBody } from "@/lib/selectBody";
 import { playVoice, setSoundOn } from "@/audio/spaceAudio";
@@ -151,7 +151,9 @@ export function BottomBar() {
 
         <p className="min-w-[132px] text-[13px] leading-snug text-dust">
           {hitRangeEdge ? (
-            <span className="text-sunlight">Stopped: orbit data covers 1800–2050</span>
+            <span className="text-sunlight">
+              Stopped at the end of the orbit data ({VALID_YEARS_LABEL}). Press play to restart from today.
+            </span>
           ) : (
             <>
               <span className="flex items-center gap-1.5 text-starlight">
