@@ -3,11 +3,12 @@
 import { useEffect, useRef } from "react";
 import { useFrame, useThree } from "@react-three/fiber";
 import { OrbitControls } from "@react-three/drei";
-import { Vector3 } from "three";
+import { Spherical, Vector3 } from "three";
 import type { OrbitControls as OrbitControlsImpl } from "three-stdlib";
 import { getBody } from "@/data/bodies";
 import { bodyRegistry } from "@/lib/bodyRegistry";
 import { useSimStore } from "@/store/useSimStore";
+import { isTouchpadWheel } from "@/lib/touchpad";
 
 const OVERVIEW_DISTANCE = 150;
 const MAX_DISTANCE = 340;
@@ -24,11 +25,15 @@ function prefersReducedMotion(): boolean {
 export function CameraRig() {
   const controls = useRef<OrbitControlsImpl>(null);
   const camera = useThree((s) => s.camera);
+  const gl = useThree((s) => s.gl);
+  const eventTarget = useThree((s) => s.events.connected) as HTMLElement | null | undefined;
   const flyToken = useSimStore((s) => s.flyToken);
   const flying = useRef(true);
   const goal = useRef(new Vector3());
   const step = useRef(new Vector3());
   const dir = useRef(new Vector3());
+  const swipeOffset = useRef(new Vector3());
+  const swipeSpherical = useRef(new Spherical());
 
   useEffect(() => {
     flying.current = true;
@@ -44,6 +49,39 @@ export function CameraRig() {
     c.addEventListener("start", stop);
     return () => c.removeEventListener("start", stop);
   }, []);
+
+  // Touchpad: a two-finger swipe rotates the view; a pinch (sent as a wheel
+  // event with ctrlKey) and a real mouse wheel still zoom through OrbitControls.
+  useEffect(() => {
+    const el = eventTarget ?? gl.domElement;
+    let lastTouchpadAt = -Infinity;
+    const onWheel = (e: WheelEvent) => {
+      const c = controls.current;
+      // Pinch (ctrlKey) and line-based wheels (a real mouse) always zoom.
+      if (!c || e.ctrlKey || e.deltaMode !== 0) return;
+      // Inside one swipe, keep treating events as touchpad even if one looks like a notch.
+      if (!isTouchpadWheel(e) && e.timeStamp - lastTouchpadAt > 200) return;
+      lastTouchpadAt = e.timeStamp;
+      // Keep OrbitControls from zooming, and the page from scrolling.
+      e.preventDefault();
+      e.stopImmediatePropagation();
+      flying.current = false;
+      const k = (Math.PI * 0.6) / Math.max(el.clientHeight, 1);
+      // Turn the camera around the target directly; OrbitControls' setters
+      // would only apply a damped fraction of each step.
+      const offset = swipeOffset.current.subVectors(camera.position, c.target);
+      const sph = swipeSpherical.current.setFromVector3(offset);
+      sph.theta += e.deltaX * k;
+      sph.phi = Math.min(Math.max(sph.phi + e.deltaY * k, 0.05), c.maxPolarAngle);
+      offset.setFromSpherical(sph);
+      camera.position.copy(c.target).add(offset);
+      camera.lookAt(c.target);
+      c.update();
+    };
+    // Capture phase, so this runs before OrbitControls' own wheel handler.
+    el.addEventListener("wheel", onWheel, { capture: true, passive: false });
+    return () => el.removeEventListener("wheel", onWheel, { capture: true });
+  }, [eventTarget, gl, camera]);
 
   useFrame((_, delta) => {
     const c = controls.current;

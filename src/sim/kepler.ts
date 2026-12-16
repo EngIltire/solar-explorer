@@ -272,10 +272,13 @@ export function positionFromE(el: Elements, E: number): Vec3 {
   ];
 }
 
-/** Heliocentric ecliptic position (AU) of a planet at a date. */
-export function heliocentricAU(id: PlanetId, epochMs: number): Vec3 {
+/**
+ * Heliocentric ecliptic position (AU) of a planet at a date. `extraM` adds
+ * to the mean anomaly (radians); the scene uses it for display-only speed-up.
+ */
+export function heliocentricAU(id: PlanetId, epochMs: number, extraM = 0): Vec3 {
   const el = elementsAt(id, epochMs);
-  return positionFromE(el, solveKepler(el.M, el.e));
+  return positionFromE(el, solveKepler(el.M + extraM, el.e));
 }
 
 export function length(v: Vec3): number {

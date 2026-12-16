@@ -11,7 +11,9 @@ export function TopBar() {
       <div>
         <h1 className="font-display text-[26px] font-semibold leading-tight">Solar System</h1>
         <p className="text-sm text-dust">
-          {selected ? "Drag to look around, scroll to zoom" : "Click a planet to learn about it. Pick a speed to watch them move."}
+          {selected
+            ? "Drag or two-finger swipe to look around. Pinch or scroll to zoom."
+            : "Click a planet to learn about it. Drag or two-finger swipe to look around."}
         </p>
         <p className="pointer-events-auto mt-1 hidden text-xs text-dust sm:block">
           Textures:{" "}

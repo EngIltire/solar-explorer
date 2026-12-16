@@ -11,6 +11,7 @@ import { useBodyPointer } from "@/lib/useBodyPointer";
 import { simClock } from "@/sim/clock";
 import { visibleSpinStep } from "@/sim/orbits";
 import { heliocentricAU, toScene } from "@/sim/kepler";
+import { extraRadiansPerDay, wrapAngle } from "@/sim/displayMotion";
 import { BodyLabel } from "./BodyLabel";
 
 const DEG = Math.PI / 180;
@@ -45,6 +46,10 @@ export function Planet({ planet, textureUrl, surface, attachments, spinning }: P
   const pointer = useBodyPointer(planet.id);
   // Obliquity above 90° already encodes retrograde spin, so spin uses |period|.
   const spinHours = Math.abs(planet.rotationHours);
+  // Display-only extra orbit angle, so slow outer planets visibly move.
+  const boostPerDay = useMemo(() => extraRadiansPerDay(planet.id), [planet.id]);
+  const phase = useRef(0);
+  const seenJumps = useRef(simClock.jumps);
 
   useEffect(() => {
     const g = orbitGroup.current;
@@ -58,8 +63,14 @@ export function Planet({ planet, textureUrl, surface, attachments, spinning }: P
   useFrame(() => {
     const g = orbitGroup.current;
     if (g) {
-      // True heliocentric position from JPL elements, distance compressed.
-      const [x, y, z] = toScene(heliocentricAU(planet.id, simClock.epochMs));
+      // A date jump shows true positions again.
+      if (seenJumps.current !== simClock.jumps) {
+        seenJumps.current = simClock.jumps;
+        phase.current = 0;
+      }
+      phase.current = wrapAngle(phase.current + simClock.lastStepDays * boostPerDay);
+      // JPL elements for the date, plus the display speed-up; distance compressed.
+      const [x, y, z] = toScene(heliocentricAU(planet.id, simClock.epochMs, phase.current));
       g.position.set(x, y, z);
     }
     if (spinGroup.current) {

@@ -16,7 +16,7 @@ npm run build && npm start
 
 ## Controls
 
-Drag to orbit, scroll or pinch to zoom, right-drag to pan. Click a planet, its name or its chip to fly to it.
+Drag or two-finger swipe (touchpad) to orbit, pinch or mouse wheel to zoom, right-drag to pan. Orbit speeds on screen are compressed so every planet visibly moves (Earth keeps its real speed; the date and facts stay real). Click a planet, its name or its chip to fly to it.
 Keys: Space pause, R reverse time, T today, O orbit lines, L names, F fullscreen, Esc back to the overview.
 
 ## Credits
@@ -32,3 +32,7 @@ Keys: Space pause, R reverse time, T today, O orbit lines, L names, F fullscreen
   - Mercury, Neptune: made in this app from their JPL orbital elements (pitch follows orbital speed). No spacecraft recording.
 
 Design notes: [docs/system-design.md](docs/system-design.md).
+
+## License
+
+The code is released under the [MIT License](LICENSE.md). The textures and sounds in `public/` are not covered by it: they keep their own licenses, listed under Credits above (CC BY 4.0, CC BY 3.0, CC BY-SA 4.0 and NASA terms).

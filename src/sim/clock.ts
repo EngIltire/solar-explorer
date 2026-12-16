@@ -12,6 +12,8 @@ export const simClock = {
   lastStepDays: 0,
   /** Real seconds of the most recent frame. */
   lastFrameSeconds: 0,
+  /** Counts date jumps, so the scene can drop display-only offsets. */
+  jumps: 0,
 };
 
 export function clampEpoch(ms: number): number {
@@ -22,6 +24,7 @@ export function clampEpoch(ms: number): number {
 export function setEpoch(ms: number): number {
   simClock.epochMs = clampEpoch(ms);
   simClock.lastStepDays = 0;
+  simClock.jumps++;
   return simClock.epochMs;
 }
 
