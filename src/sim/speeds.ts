@@ -15,8 +15,11 @@ export const SPEEDS: SpeedPreset[] = [
   { id: "year", label: "Year", daysPerSecond: 365.25, rate: "1 year" },
 ];
 
-/** Opens in real time, so the date stays on today until the visitor speeds it up. */
-export const DEFAULT_SPEED_ID = "real";
+/**
+ * Opens at 1 week per second so the planets visibly orbit straight away
+ * (Earth laps the Sun in under a minute). Real time looks frozen.
+ */
+export const DEFAULT_SPEED_ID = "week";
 
 export function getSpeed(id: string): SpeedPreset {
   return SPEEDS.find((s) => s.id === id) ?? SPEEDS[0]!;

@@ -78,3 +78,18 @@ describe("play after stopping at the edge", () => {
     expect(simClock.epochMs).toBe(held);
   });
 });
+
+describe("planets visibly move", () => {
+  it("opens at a speed where Earth laps the Sun in under a minute", () => {
+    const fresh = useSimStore.getInitialState();
+    const days = getSpeed(fresh.speedId).daysPerSecond;
+    expect(365.25 / days).toBeLessThan(60);
+  });
+
+  it("keeps the chosen speed when jumping to today", () => {
+    useSimStore.getState().setSpeed("month");
+    useSimStore.getState().jumpTo(Date.now());
+    expect(useSimStore.getState().speedId).toBe("month");
+    expect(useSimStore.getState().reverse).toBe(false);
+  });
+});

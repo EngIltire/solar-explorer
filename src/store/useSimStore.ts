@@ -30,7 +30,7 @@ interface SimState {
   toggleLabels: () => void;
   setSound: (on: boolean) => void;
   setDisplayEpoch: (ms: number) => void;
-  /** Jump to a date and hold it there: time continues at real speed, forwards. */
+  /** Jump to a date; time keeps the chosen speed and runs forwards from there. */
   jumpTo: (ms: number) => void;
   stopAtRangeEdge: () => void;
 }
@@ -65,6 +65,6 @@ export const useSimStore = create<SimState>()((set) => ({
   setSound: (sound) => set({ sound }),
   setDisplayEpoch: (displayEpochMs) => set({ displayEpochMs }),
   jumpTo: (ms) =>
-    set({ displayEpochMs: setEpoch(ms), hitRangeEdge: false, speedId: "real", reverse: false }),
+    set({ displayEpochMs: setEpoch(ms), hitRangeEdge: false, reverse: false }),
   stopAtRangeEdge: () => set({ paused: true, hitRangeEdge: true }),
 }));
