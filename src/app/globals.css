@@ -1,0 +1,41 @@
+@import "tailwindcss";
+
+@theme {
+  --font-sans: "Barlow", system-ui, sans-serif;
+  --font-display: "Barlow Condensed", "Barlow", system-ui, sans-serif;
+  --color-space: #000000;
+  --color-glass: rgb(12 14 20 / 0.74);
+  --color-starlight: #f2f1ec;
+  --color-dust: #9a9ca5;
+  --color-mist: #b7b9c1;
+  --color-sunlight: #f6b44e;
+  --color-ice: #8fb4e8;
+}
+
+html,
+body {
+  height: 100%;
+  background: #000;
+  color: var(--color-starlight);
+  overscroll-behavior: none;
+}
+
+body {
+  margin: 0;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* Thin, quiet scrollbars for the planet chip row and the info sheet. */
+.quiet-scroll {
+  scrollbar-width: thin;
+  scrollbar-color: rgb(255 255 255 / 0.18) transparent;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    transition-duration: 0.01ms !important;
+    animation-duration: 0.01ms !important;
+  }
+}
